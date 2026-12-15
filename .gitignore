@@ -1,0 +1,22 @@
+# Gradle & build outputs
+.gradle/
+build/
+app/build/
+
+# Local / machine-specific configuration
+local.properties
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# Keystores & ADB keys (prevent accidental secret commits)
+*.jks
+*.keystore
+adbkey
+adbkey.pub
+last_run.log
+
+# OS files
+.DS_Store
