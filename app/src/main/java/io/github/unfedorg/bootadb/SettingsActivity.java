@@ -88,7 +88,6 @@ public class SettingsActivity extends Activity {
         root.addView(guide);
 
         LinearLayout btnRow = makeRow();
-        btnRow.addView(makeButton("Generate ADB Keys", v -> onGenerateKeys()));
         btnRow.addView(makeButton("Show Pairing Overlay", v -> onShowPairingOverlay()));
         btnRow.addView(makeButton("Run BootAdbService Now", v -> onRunServiceNow()));
         root.addView(btnRow);
@@ -190,26 +189,6 @@ public class SettingsActivity extends Activity {
         } catch (Exception e) {
             logView.setText("Failed to read last_run.log: " + e.getMessage());
         }
-    }
-
-    private void onGenerateKeys() {
-        File filesDir = getExternalFilesDir(null);
-        if (filesDir == null) {
-            setActionResult("Error: external files dir unavailable.");
-            return;
-        }
-        setActionResult("Generating 2048-bit RSA ADB keys...");
-        executor.execute(() -> {
-            try {
-                BootAdbService.generateAndSaveKeys(filesDir);
-                mainHandler.post(() -> {
-                    setActionResult("Generated adbkey and adbkey.pub. Please pair via overlay.");
-                    updateStatusView();
-                });
-            } catch (Exception e) {
-                mainHandler.post(() -> setActionResult("Key generation failed: " + e.getMessage()));
-            }
-        });
     }
 
     private void onShowPairingOverlay() {

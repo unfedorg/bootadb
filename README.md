@@ -6,7 +6,7 @@ An ultra-lightweight, Java-only Android application for Android 14+ Google TV de
 
 - **Pure Java, Minimal UI**: Standard Android `Activity` UI with no `kotlin-stdlib` and no UI libraries (`androidx.appcompat` / Material).
 - **Three-Class Architecture**:
-  - [`SettingsActivity.java`](app/src/main/java/io/github/unfedorg/bootadb/SettingsActivity.java) — Home-launchable settings screen to generate 2048-bit RSA ADB keys (`adbkey` / `adbkey.pub`), pair with `127.0.0.1` via Wireless Debugging pairing code (and auto-grant `WRITE_SECURE_SETTINGS`), edit/save `commands.txt`, run `BootAdbService` manually, and view `last_run.log`.
+  - [`SettingsActivity.java`](app/src/main/java/io/github/unfedorg/bootadb/SettingsActivity.java) — Home-launchable settings screen to launch the pairing overlay (auto-generating 2048-bit RSA ADB keys if missing and auto-granting `WRITE_SECURE_SETTINGS`), edit/save `commands.txt`, run `BootAdbService` manually, and view `last_run.log`.
   - [`BootReceiver.java`](app/src/main/java/io/github/unfedorg/bootadb/BootReceiver.java) — Listens for `ACTION_BOOT_COMPLETED` and `ACTION_LOCKED_BOOT_COMPLETED` and starts `BootAdbService`.
   - [`BootAdbService.java`](app/src/main/java/io/github/unfedorg/bootadb/BootAdbService.java) — Foreground service (`dataSync`) that runs the entire workflow on a single worker thread and calls `stopForeground` + `stopSelf()` upon completion or error.
 - **TLS Loopback Execution**: Uses [`libadb-android`](https://github.com/MuntashirAkon/libadb-android), Conscrypt, and BouncyCastle (`bcpkix-jdk15to18`) to authenticate to `127.0.0.1:<port>` using on-device generated `adbkey` and `adbkey.pub`.
@@ -45,18 +45,15 @@ The output APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
 1. **Install and open BootAdb**
    Install `app/build/outputs/apk/debug/app-debug.apk` on your Google TV device and launch **BootAdb** from the home screen.
 
-2. **Generate ADB keys (optional)**
-   Tap **Generate ADB Keys** to generate a 2048-bit RSA keypair (`adbkey` and `adbkey.pub`) in `/sdcard/Android/data/io.github.unfedorg.bootadb/files/`. (If skipped, pairing generates them automatically.)
-
-3. **Pair with localhost (`127.0.0.1`) via the floating overlay**
+2. **Pair with localhost (`127.0.0.1`) via the floating overlay**
    1. Tap **Show Pairing Overlay**.
       - On first use, **Display over other apps** (`SYSTEM_ALERT_WINDOW`) settings will open. Enable it for **BootAdb**, return to BootAdb, and tap **Show Pairing Overlay** again.
    2. The floating pairing bar appears at the top (pass-through for 15 seconds) and **Developer Options** opens automatically.
    3. Within 15 seconds, navigate to **Wireless debugging** → **Pair device with pairing code** and leave the dialog open.
    4. Once the overlay input activates (or when you click/select it), enter the 6-digit pairing code and press **Pair**.
-   5. BootAdb discovers the pairing port via mDNS, pairs with `127.0.0.1`, and automatically grants itself `WRITE_SECURE_SETTINGS` over loopback ADB.
+   5. BootAdb automatically generates `adbkey` / `adbkey.pub` if missing, discovers the pairing port via mDNS, pairs with `127.0.0.1`, and automatically grants itself `WRITE_SECURE_SETTINGS` over loopback ADB.
 
-4. **Configure `commands.txt` and test**
+3. **Configure `commands.txt` and test**
    Enter your startup shell commands in the **commands.txt** box, tap **Save commands.txt**, and tap **Run BootAdbService Now** (or **Refresh Log & Status**) to verify execution in **last_run.log**.
 
 ## `commands.txt` Format
