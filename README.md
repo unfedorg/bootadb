@@ -72,7 +72,7 @@ settings put global transition_animation_scale 0
 settings put global animator_duration_scale 0
 
 # Set default home launcher
-cmd package set-home-activity com.github.unfedorg.minimaltvlauncher
+cmd package set-home-activity com.github.unfedorg.viewscreen
 
 # Background process limit = 0 (No background processes, Android 14 IActivityManager.setProcessLimit)
 service call activity 51 i32 0
