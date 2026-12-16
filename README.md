@@ -1,11 +1,12 @@
 # BootAdb
 
-An ultra-lightweight, zero-Activity, Java-only Android application for Android 14+ Google TV devices. On boot (`BOOT_COMPLETED` / `LOCKED_BOOT_COMPLETED`), it enables Wireless Debugging, discovers the local ADB TLS port via mDNS, connects to `127.0.0.1` over TLS using pre-pushed ADB keys, executes shell commands from `commands.txt`, writes `last_run.log`, and exits immediately without staying resident in the background.
+An ultra-lightweight, Java-only Android application for Android 14+ Google TV devices. On boot (`BOOT_COMPLETED` / `LOCKED_BOOT_COMPLETED`), it enables Wireless Debugging, discovers the local ADB TLS port via mDNS, connects to `127.0.0.1` over TLS using ADB keys, executes shell commands from `commands.txt`, writes `last_run.log`, and exits immediately without staying resident in the background. It also includes a minimal `SettingsActivity` launched from the home screen for PC-free loopback ADB pairing, key generation, and inspecting/editing `commands.txt` and `last_run.log`.
 
 ## Features
 
-- **Pure Java, Zero UI**: No `Activity`, no launcher icon, no `kotlin-stdlib`, and no UI libraries (`androidx.appcompat` / Material).
-- **Two-Class Architecture**:
+- **Pure Java, Minimal UI**: Standard Android `Activity` UI with no `kotlin-stdlib` and no UI libraries (`androidx.appcompat` / Material).
+- **Three-Class Architecture**:
+  - [`SettingsActivity.java`](app/src/main/java/io/github/unfedorg/bootadb/SettingsActivity.java) — Home-launchable settings screen to generate 2048-bit RSA ADB keys (`adbkey` / `adbkey.pub`), pair with `127.0.0.1` via Wireless Debugging pairing code (and auto-grant `WRITE_SECURE_SETTINGS`), edit/save `commands.txt`, run `BootAdbService` manually, and view `last_run.log`.
   - [`BootReceiver.java`](app/src/main/java/io/github/unfedorg/bootadb/BootReceiver.java) — Listens for `ACTION_BOOT_COMPLETED` and `ACTION_LOCKED_BOOT_COMPLETED` and starts `BootAdbService`.
   - [`BootAdbService.java`](app/src/main/java/io/github/unfedorg/bootadb/BootAdbService.java) — Foreground service (`dataSync`) that runs the entire workflow on a single worker thread and calls `stopForeground` + `stopSelf()` upon completion or error.
 - **TLS Loopback Execution**: Uses [`libadb-android`](https://github.com/MuntashirAkon/libadb-android), Conscrypt, and BouncyCastle (`bcpkix-jdk15to18`) to authenticate to `127.0.0.1:<port>` using your PC's `adbkey` and `adbkey.pub`.
@@ -24,6 +25,7 @@ bootadb/
     └── src/main/
         ├── AndroidManifest.xml
         └── java/io/github/unfedorg/bootadb/
+            ├── SettingsActivity.java
             ├── BootReceiver.java
             └── BootAdbService.java
 ```

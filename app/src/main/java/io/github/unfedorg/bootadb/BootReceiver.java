@@ -20,8 +20,7 @@ public class BootReceiver extends BroadcastReceiver {
         if (Intent.ACTION_BOOT_COMPLETED.equals(action)
                 || Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action)) {
             Log.i(TAG, "Received " + action + ", starting BootAdbService");
-            Intent serviceIntent = new Intent(context, BootAdbService.class);
-            context.startForegroundService(serviceIntent);
+            context.startForegroundService(new Intent(context, BootAdbService.class));
         }
     }
 }
